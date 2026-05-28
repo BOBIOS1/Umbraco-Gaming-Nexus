@@ -1,0 +1,138 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+
+@{
+    Layout = null;
+
+    SmidgeHelper.RequiresCss("~/clean-assets/css/styles.css");
+    SmidgeHelper.RequiresJs("~/clean-assets/js/scripts.js");
+}
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    @await Html.PartialAsync("~/Views/Partials/metaData.cshtml")
+    <script defer src="https://use.fontawesome.com/releases/v6.5.1/js/all.js" crossorigin="anonymous" integrity="sha384-3ve3u7etWcm2heCe4TswfZSAYSg2jR/EJxRHuKM5foOiKS8IJL/xRlvmjCaHELBz"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    @await SmidgeHelper.CssHereAsync(debug: false)
+
+    <style>
+        :root {
+            --game-bg-dark: #0f111a;
+            --game-panel-dark: #161925;
+            --game-border: #23283d;
+        }
+
+        body {
+            background-color: var(--game-bg-dark) !important;
+            color: #e2e8f0 !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        h1, h2, h3, h4, h5, h6, .navbar-brand {
+            font-family: 'Space Grotesk', sans-serif !important;
+            letter-spacing: -0.025em;
+        }
+
+        /* Hero Banner Setup */
+        header.masthead {
+            position: relative;
+            background-color: #000000 !important;
+            padding-top: 12rem !important;
+            padding-bottom: 12rem !important;
+        }
+        header.masthead::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(15, 17, 26, 0.2) 0%, var(--game-bg-dark) 100%);
+            z-index: 1;
+        }
+        header.masthead .container {
+            position: relative;
+            z-index: 2;
+        }
+        header.masthead .site-heading h1 {
+            font-size: 4.5rem !important;
+            font-weight: 800 !important;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+
+        /* Modern Frosted Navigation Glass */
+        #mainNav {
+            background-color: rgba(15, 17, 26, 0.8) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--game-border);
+            padding-top: 15px !important;
+            padding-bottom: 15px !important;
+        }
+        #mainNav .navbar-brand {
+            font-weight: 700 !important;
+            color: #ffffff !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #mainNav .nav-link {
+            color: rgba(255, 255, 255, 0.7) !important;
+            text-transform: uppercase;
+            font-size: 0.8rem !important;
+            letter-spacing: 1.5px;
+            font-weight: 700 !important;
+        }
+        #mainNav .nav-link:hover {
+            color: #00f2fe !important; /* Premium Cyan Highlight */
+        }
+
+        /* Transforming Light Components into Dark Mode Cards */
+        .bg-light, .bg-white {
+            background-color: var(--game-panel-dark) !important;
+        }
+        .text-dark {
+            color: #f8fafc !important;
+        }
+        .border, .border-start, .border-bottom {
+            border-color: var(--game-border) !important;
+        }
+
+        /* Footer Adjustments */
+        footer {
+            background-color: #090a10 !important;
+            border-top: 1px solid var(--game-border);
+            padding: 50px 0 !important;
+        }
+        footer .text-muted {
+            color: #64748b !important;
+        }
+    </style>
+</head>
+<body>
+    @await Html.CachedPartialAsync("~/Views/Partials/mainNavigation.cshtml", model: Model, cacheTimeout: TimeSpan.FromMinutes(60))
+    @RenderBody()
+    @await Html.CachedPartialAsync("~/Views/Partials/footer.cshtml", model: Model, cacheTimeout: TimeSpan.FromMinutes(60))
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    @await SmidgeHelper.JsHereAsync(debug: false)
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const footer = document.querySelector("footer");
+            if (footer) {
+                // Find all paragraph nodes or text containers inside the footer
+                const paragraphs = footer.querySelectorAll("p, div, span");
+                paragraphs.forEach(p => {
+                    // Update the copyright text to reflect your name
+                    if (p.textContent.includes("Copyright ©")) {
+                        p.innerHTML = "Copyright &copy; 2026 Bobby Kolev";
+                    }
+                    // Remove any thematic/starter kit credits completely
+                    if (p.textContent.includes("Theme by") || p.textContent.includes("codeshare.co.uk")) {
+                        p.remove();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

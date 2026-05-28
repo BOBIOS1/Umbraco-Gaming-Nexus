@@ -1,0 +1,255 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@using Umbraco.Cms.Core.Models.Blocks;
+@using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Home>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@{
+    Layout = "Master.cshtml";
+    
+    var title = Model.HasValue("title") ? Model.Value<string>("title") : "The Gaming Nexus";
+    var subtitle = Model.HasValue("subtitle") ? Model.Value<string>("subtitle") : "Epic Journeys Await";
+    var mainImage = Model.HasValue("mainImage") ? Model.Value<IPublishedContent>("mainImage")?.Url() : "";
+}
+
+<header class="masthead" style="background-image: url('@mainImage'); background-size: cover; background-position: center;">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="site-heading text-center text-white">
+                    <h1>@title</h1>
+                    <span class="subheading d-block mt-3 opacity-75 fs-4 fw-light">@subtitle</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="py-5" style="background: linear-gradient(180deg, #0f111a 0%, #161925 100%); border-bottom: 1px solid #23283d;">
+    <div class="container px-4">
+        <div class="row align-items-center">
+            <div class="col-lg-5 mb-4 mb-lg-0">
+                <h2 class="fw-bold text-white mb-3">Interactive Engine Core</h2>
+                <p class="text-muted">Welcome to the future of next-gen game tracking. Move your mouse across the matrix field to interact with the real-time procedural 3D elements powered directly by the browser graphics pipeline.</p>
+                <div class="d-flex gap-2 mt-4">
+                    <span class="badge bg-secondary px-3 py-2 text-uppercase">Three.js Engine</span>
+                    <span class="badge bg-info px-3 py-2 text-uppercase text-dark">WebGL 2.0</span>
+                </div>
+            </div>
+            <div class="col-lg-7 text-center">
+                <div id="canvas-container" style="width: 100%; height: 380px; background-color: #0c0d14; border-radius: 12px; border: 1px solid #23283d; overflow: hidden; position: relative;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container px-4">
+        <h2 class="fw-bold text-white mb-5 text-center text-lg-start">Featured Showcases</h2>
+        <div class="row g-4">
+            @{
+                var blockList = Model.Value<BlockListModel>("gamingComponents");
+                
+                if (blockList != null && blockList.Any())
+                {
+                    foreach (var block in blockList)
+                    {
+                        if (block.Content.ContentType.Alias == "featuredGameShowcase")
+                        {
+                            var item = block.Content; 
+                            
+                            var gameTitle = item.HasValue("gameTitle") ? item.Value<string>("gameTitle") : (item.HasValue("title") ? item.Value<string>("title") : "Untitled Game");
+                                                                            
+                            var accentColor = "#14c3a2"; 
+                            if (item.HasValue("backgroundAccentColor")) 
+                            { 
+                                var rawColor = item.Value("backgroundAccentColor");
+                                if (rawColor is ColorPickerValueConverter.PickedColor pickedColor)
+                                {
+                                    accentColor = pickedColor.Color; 
+                                }
+                                else if (rawColor != null)
+                                {
+                                    accentColor = rawColor.ToString();
+                                }
+                            }
+                            
+                            var poster = item.HasValue("gamePoster") ? item.Value<IPublishedContent>("gamePoster")?.Url() : (item.HasValue("poster") ? item.Value<IPublishedContent>("poster")?.Url() : "");
+                                                                         
+                            var description = item.HasValue("gameDescription") ? item.Value<string>("gameDescription") : (item.HasValue("description") ? item.Value<string>("description") : "Click below for game details");
+
+                            if (!string.IsNullOrEmpty(accentColor) && !accentColor.StartsWith("#"))
+                            {
+                                accentColor = "#" + accentColor;
+                            }
+
+                            var urlSlug = !string.IsNullOrEmpty(gameTitle) ? gameTitle.ToLower().Replace(" ", "-").Replace(":", "").Replace("'", "") : "";
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 border-0 shadow-lg" style="background-color: #161925; border-radius: 12px; transition: transform 0.2s; overflow: hidden;">
+                                    <div style="height: 220px; overflow: hidden; position: relative; border-bottom: 4px solid @accentColor;">
+                                        @if(!string.IsNullOrEmpty(poster)){
+                                            <img src="@poster" class="w-100 h-100" style="object-fit: cover;" alt="@gameTitle" />
+                                        } else {
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark text-muted">
+                                                <i class="fas fa-gamepad fa-2x"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <h3 class="h4 card-title fw-bold text-white mb-2">@gameTitle</h3>
+                                            <p class="card-text text-muted small lh-base mb-4">@description</p>
+                                        </div>
+                                        
+                                        <a href="/game-details?game=@urlSlug" class="btn btn-sm w-100 fw-bold py-2 mt-auto text-uppercase text-center text-black tracking-wider" style="background-color: @accentColor; color: #000000 !important; border-radius: 6px; border: none; text-decoration: none; display: block;">
+                                            More Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-muted">No game showcase blocks found. Please ensure items are added and published in the Backoffice.</div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="border-top: 1px solid #23283d;">
+    <div class="container px-4">
+        <h2 class="fw-bold text-white mb-5 text-center text-lg-start">Supported Platforms</h2>
+        <div class="row g-4">
+            @if (blockList != null && blockList.Any())
+            {
+                foreach (var block in blockList)
+                {
+                    if (block.Content.ContentType.Alias == "gamingPlatformFeatures")
+                    {
+                        var platform = block.Content;
+                        var pName = platform.HasValue("platformName") ? platform.Value<string>("platformName") : "Component Engine";
+                        var logo = platform.HasValue("platformLogo") ? platform.Value<IPublishedContent>("platformLogo")?.Url() : "";
+                        var features = platform.HasValue("keyFeaturesList") ? platform.Value<IEnumerable<string>>("keyFeaturesList") : null;
+
+                        var accentColor = "#00f2fe";
+                        if (platform.HasValue("borderColor"))
+                        {
+                            var rawColor = platform.Value("borderColor");
+                            if (rawColor is ColorPickerValueConverter.PickedColor pc) { accentColor = pc.Color; }
+                            else if (rawColor != null) { accentColor = rawColor.ToString(); }
+                        }
+                        if (!accentColor.StartsWith("#")) { accentColor = "#" + accentColor; }
+
+                        <div class="col-md-6">
+                            <div class="p-4 h-100" style="background-color: #161925; border: 2px solid @accentColor; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                                <div class="d-flex align-items-center mb-3">
+                                    @if (!string.IsNullOrEmpty(logo))
+                                    {
+                                        <img src="@logo" alt="@pName" class="me-3" style="max-height: 40px; width: auto; object-fit: contain;" />
+                                    }
+                                    <h3 class="h4 fw-bold text-white mb-0">@pName</h3>
+                                </div>
+                                
+                                <hr style="border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem;" />
+                                
+                                <ul class="list-unstyled mb-0">
+                                    @if (features != null)
+                                    {
+                                        foreach (var feature in features)
+                                        {
+                                            <li class="text-muted small mb-2 d-flex align-items-start">
+                                                <span class="me-2" style="color: @accentColor;">&#9670;</span>
+                                                <span style="color: #cbd5e1;">@feature</span>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    const container = document.getElementById('canvas-container');
+    if (container) {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.z = 8;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const innerGeo = new THREE.OctahedronGeometry(1.3, 0);
+        const innerMat = new THREE.MeshPhongMaterial({
+            color: 0x14c3a2,
+            emissive: 0x0a4035,
+            shininess: 80,
+            flatShading: true
+        });
+        const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        scene.add(innerMesh);
+
+        const outerGeo = new THREE.TorusKnotGeometry(2.2, 0.12, 100, 16);
+        const outerMat = new THREE.MeshBasicMaterial({
+            color: 0x3d5afe,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.25
+        });
+        const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+        scene.add(outerMesh);
+
+        const lightTop = new THREE.DirectionalLight(0xffffff, 1.2);
+        lightTop.position.set(5, 10, 7);
+        scene.add(lightTop);
+
+        const lightBottom = new THREE.DirectionalLight(0x14c3a2, 0.8);
+        lightBottom.position.set(-5, -5, -2);
+        scene.add(lightBottom);
+
+        const ambientLight = new THREE.AmbientLight(0x0a0f1d, 1.5);
+        scene.add(ambientLight);
+
+        let mouseX = 0, mouseY = 0;
+        container.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            mouseX = ((e.clientX - rect.left) / container.clientWidth) * 2 - 1;
+            mouseY = -((e.clientY - rect.top) / container.clientHeight) * 2 + 1;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            innerMesh.rotation.x += 0.006;
+            innerMesh.rotation.y += 0.009;
+
+            outerMesh.rotation.x -= 0.002;
+            outerMesh.rotation.y -= 0.004;
+
+            camera.position.x += (mouseX * 2.5 - camera.position.x) * 0.05;
+            camera.position.y += (mouseY * 2.5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            if (!container) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    }
+</script>

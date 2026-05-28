@@ -1,0 +1,113 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@using Umbraco.Cms.Core.Models.Blocks;
+@using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Content>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@{
+    Layout = "master.cshtml";
+
+    // Grab your global featured games block list from the Home node
+    var homePage = Model.Root<ContentModels.Home>();
+    var blockList = homePage?.Value<BlockListModel>("gamingComponents");
+
+    // Read the parameter passed by the home card click (?game=elden-ring)
+    var selectedGameSlug = Context.Request.Query["game"].ToString();
+    var hasSelection = !string.IsNullOrEmpty(selectedGameSlug);
+}
+
+<section class="py-5" style="background-color: #0c0d14; min-height: 85vh; color: #fff;">
+    <div class="container px-4">
+        
+        <div class="row g-5 align-items-center justify-content-center">
+            @if (blockList != null && hasSelection)
+            {
+                // ADDED TYPE FILTER: Only look through game nodes to find the matching slug
+                var activeBlock = blockList.FirstOrDefault(b => b.Content.ContentType.Alias == "featuredGameShowcase" && (
+                    (b.Content.HasValue("gameTitle") ? b.Content.Value<string>("gameTitle") : b.Content.Value<string>("title"))
+                    ?.ToLower().Replace(" ", "-").Replace(":", "").Replace("'", "") == selectedGameSlug
+                ));
+
+                if (activeBlock != null)
+                {
+                    var item = activeBlock.Content;
+                    var gameTitle = item.HasValue("gameTitle") ? item.Value<string>("gameTitle") : item.Value<string>("title");
+                    var poster = item.HasValue("gamePoster") ? item.Value<IPublishedContent>("gamePoster")?.Url() : item.Value<IPublishedContent>("poster")?.Url();
+                    
+                    var deepDiveText = item.HasValue("detailedDescription") 
+                        ? item.Value<string>("detailedDescription") 
+                        : (item.HasValue("gameDescription") ? item.Value<string>("gameDescription") : item.Value<string>("description"));
+                    
+                    var accentColor = "#14c3a2";
+                    if (item.HasValue("backgroundAccentColor"))
+                    {
+                        var rawColor = item.Value("backgroundAccentColor");
+                        if (rawColor is ColorPickerValueConverter.PickedColor pc) { accentColor = pc.Color; }
+                        else if (rawColor != null) { accentColor = rawColor.ToString(); }
+                    }
+                    if (!accentColor.StartsWith("#")) { accentColor = "#" + accentColor; }
+
+                    <div class="col-12 mb-2">
+                        <a href="?" class="btn btn-sm text-uppercase fw-bold" style="color: @accentColor; border: 1px solid @accentColor; background: rgba(0,0,0,0.2); border-radius: 6px;">
+                            &larr; Back to Selection
+                        </a>
+                    </div>
+
+                    <div class="col-lg-5 text-center">
+                        <div class="p-2" style="border: 2px solid @accentColor; border-radius: 12px; background-color: #161925; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+                            <img src="@poster" class="img-fluid w-100" style="border-radius: 6px; max-height: 480px; object-fit: cover;" alt="@gameTitle">
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-7">
+                        <h2 class="display-5 fw-bold text-white mb-4">@gameTitle</h2>
+                        
+                        <div class="p-4" style="background-color: #161925; border-radius: 8px; border-left: 4px solid @accentColor;">
+                            <h4 class="text-white h6 text-uppercase tracking-wider mb-3" style="opacity: 0.8;">Full Database Log & Analysis</h4>
+                            <div class="text-muted lh-lg small game-rich-text">
+                                @Html.Raw(deepDiveText)
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center mb-5">
+                    <h1 class="fw-bold text-white mb-2">Central Game Database</h1>
+                </div>
+
+                @if (blockList != null)
+                {
+                    foreach (var block in blockList)
+                    {
+                        // ADDED TYPE FILTER: Skip platform blocks on the game collection selection listing screen
+                        if (block.Content.ContentType.Alias != "featuredGameShowcase") { continue; }
+
+                        var item = block.Content;
+                        var gTitle = item.HasValue("gameTitle") ? item.Value<string>("gameTitle") : item.Value<string>("title");
+                        var gSlug = !string.IsNullOrEmpty(gTitle) ? gTitle.ToLower().Replace(" ", "-").Replace(":", "").Replace("'", "") : "";
+                        var poster = item.HasValue("gamePoster") ? item.Value<IPublishedContent>("gamePoster")?.Url() : item.Value<IPublishedContent>("poster")?.Url();
+                        
+                        var accentColor = "#14c3a2";
+                        if (item.HasValue("backgroundAccentColor"))
+                        {
+                            var rawColor = item.Value("backgroundAccentColor");
+                            if (rawColor is ColorPickerValueConverter.PickedColor pc) { accentColor = pc.Color; }
+                            else if (rawColor != null) { accentColor = rawColor.ToString(); }
+                        }
+                        if (!accentColor.StartsWith("#")) { accentColor = "#" + accentColor; }
+
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <a href="?game=@gSlug" class="d-block p-4 transition text-center" style="border: 1px solid #23283d; border-radius: 12px; background-color: #161925; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                                <div style="height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                    <img src="@poster" class="img-fluid" style="max-height: 100%; object-fit: contain;" alt="@gTitle">
+                                </div>
+                                <h5 class="fw-bold text-uppercase mb-0 tracking-wider" style="color: @accentColor; font-size: 0.9rem;">@gTitle</h5>
+                            </a>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</section>
